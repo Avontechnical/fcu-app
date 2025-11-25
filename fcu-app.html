@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1F4E78">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FCU Inspector">
+    <link rel="manifest" href="manifest.json">
+    <title>FCU Investigation App</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            background: #f5f5f5;
+            font-size: 16px;
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+        
+        .app-header {
+            background: linear-gradient(135deg, #1F4E78 0%, #2E5C8A 100%);
+            color: white;
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .app-header h1 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        
+        .app-header .subtitle {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #ddd;
+            position: sticky;
+            top: 70px;
+            z-index: 999;
+        }
+        
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .nav-tab.active {
+            color: #1F4E78;
+            border-bottom-color: #1F4E78;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h2 {
+            color: #1F4E78;
+            margin-top: 20px;
+            margin-bottom: 15px;
+            font-size: 18px;
+            background: #ecf0f1;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        
+        h3 {
+            color: #2c3e50;
+            margin-top: 20px;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 15px;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .checkbox-group {
+            margin: 10px 0;
+        }
+        
+        .checkbox-item {
+            display: block;
+            margin-bottom: 12px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .checkbox-item.checked {
+            background: #e3f2fd;
+            border-color: #2196F3;
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            width: 24px;
+            height: 24px;
+            margin-right: 10px;
+            vertical-align: middle;
+            cursor: pointer;
+        }
+        
+        .checkbox-item label {
+            display: inline;
+            font-weight: normal;
+            cursor: pointer;
+            vertical-align: middle;
+        }
+        
+        .inline-fields {
+            display: grid;
+            gap: 15px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+        
+        .temp-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .temp-input input {
+            flex: 1;
+        }
+        
+        .temp-input span {
+            font-weight: bold;
+            color: #7f8c8d;
+            min-width: 30px;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 20px 0;
+            border: 1px solid #dee2e6;
+        }
+        
+        .airflow-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        .airflow-table th,
+        .airflow-table td {
+            padding: 12px;
+            border: 1px solid #bdc3c7;
+            text-align: left;
+        }
+        
+        .airflow-table th {
+            background: #34495e;
+            color: white;
+        }
+        
+        .airflow-table input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .info-box p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        .button-group {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 15px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            min-height: 50px;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:active {
+            background: #2980b9;
+            transform: scale(0.98);
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:active {
+            background: #229954;
+            transform: scale(0.98);
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:active {
+            background: #7f8c8d;
+            transform: scale(0.98);
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:active {
+            background: #c0392b;
+            transform: scale(0.98);
+        }
+        
+        .saved-item {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .saved-item h3 {
+            margin: 0 0 10px 0;
+            color: #1F4E78;
+        }
+        
+        .saved-item .meta {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .saved-item .actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .saved-item button {
+            flex: 1;
+            padding: 10px;
+            min-height: auto;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #95a5a6;
+        }
+        
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2ecc71;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 10000;
+            font-weight: bold;
+            display: none;
+            animation: slideDown 0.3s;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        
+        .auto-save-indicator {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: rgba(46, 204, 113, 0.9);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            z-index: 999;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+                border-radius: 0;
+            }
+            
+            .inline-fields {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-wrap: wrap;
+            }
+        }
+        
+        .install-prompt {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            display: none;
+            position: fixed;
+            bottom: 70px;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .install-prompt button {
+            background: white;
+            color: #667eea;
+            margin-top: 10px;
+            padding: 10px 20px;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-header">
+        <h1>🔧 FCU Investigation App</h1>
+        <div class="subtitle">Avon Technical Ltd - Heating System Diagnostics</div>
+    </div>
+    
+    <div class="nav-tabs">
+        <button class="nav-tab active" onclick="switchTab('form')">New Form</button>
+        <button class="nav-tab" onclick="switchTab('saved')">Saved (<span id="saved-count">0</span>)</button>
+    </div>
+    
+    <div class="auto-save-indicator" id="autoSaveIndicator">✓ Auto-saved</div>
+    <div class="toast" id="toast"></div>
+    
+    <div class="install-prompt" id="installPrompt">
+        <div>📱 Install this app on your home screen for offline access!</div>
+        <button onclick="installApp()">Install App</button>
+        <button onclick="document.getElementById('installPrompt').style.display='none'" style="background: transparent; color: white; border: 1px solid white;">Maybe Later</button>
+    </div>
+    
+    <!-- FORM TAB -->
+    <div id="formTab" class="tab-content active">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0;">Investigation Form</h2>
+                <button onclick="newForm()" class="btn-secondary" style="flex: none; padding: 8px 15px; min-height: auto;">New Form</button>
+            </div>
+            
+            <div class="inline-fields">
+                <div class="form-group">
+                    <label>Site:</label>
+                    <input type="text" id="site" placeholder="Site name">
+                </div>
+                <div class="form-group">
+                    <label>Date:</label>
+                    <input type="text" id="date" placeholder="DD/MM/YY">
+                </div>
+                <div class="form-group">
+                    <label>Time:</label>
+                    <input type="text" id="time" placeholder="HH:MM">
+                </div>
+            </div>
+            
+            <div class="inline-fields">
+                <div class="form-group">
+                    <label>Engineer:</label>
+                    <input type="text" id="engineer" placeholder="Your name" value="K.Satchwell">
+                </div>
+                <div class="form-group">
+                    <label>Weather:</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="weather-cold" name="weather">
+                            <label for="weather-cold">Cold</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="weather-mild" name="weather">
+                            <label for="weather-mild">Mild</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="weather-warm" name="weather">
+                            <label for="weather-warm">Warm</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 1 -->
+            <h2>SECTION 1: PROBLEM DESCRIPTION</h2>
+            <div class="section">
+                <div class="form-group">
+                    <label>How many FCUs affected?</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="affected-single">
+                            <label for="affected-single">Single unit</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="affected-multiple">
+                            <label for="affected-multiple">Multiple units</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="affected-floor">
+                            <label for="affected-floor">Whole floor</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="affected-building">
+                            <label for="affected-building">Whole building</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Unit locations affected:</label>
+                    <input type="text" id="locations" placeholder="List affected locations">
+                </div>
+                
+                <div class="form-group">
+                    <label>Issue:</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="issue-no-heat">
+                            <label for="issue-no-heat">No heat at all</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="issue-inadequate">
+                            <label for="issue-inadequate">Some heat but inadequate</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="issue-intermittent">
+                            <label for="issue-intermittent">Intermittent</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="issue-too-hot">
+                            <label for="issue-too-hot">Too hot</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>When does issue occur?</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="time-morning">
+                            <label for="time-morning">Morning</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="time-allday">
+                            <label for="time-allday">All day</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="time-afternoon">
+                            <label for="time-afternoon">Afternoon</label>
+                        </div>
+                    </div>
+                    <input type="text" id="time-specific" placeholder="Specific times">
+                </div>
+            </div>
+
+            <!-- SECTION 2 -->
+            <h2>SECTION 2: BOILER/PLANT ROOM CHECKS</h2>
+            <div class="section">
+                <div class="form-group">
+                    <label>Boiler Status:</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="boiler-running">
+                            <label for="boiler-running">Running</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="boiler-off">
+                            <label for="boiler-off">Off</label>
+                        </div>
+                    </div>
+                    <input type="text" id="boiler-fault" placeholder="Fault showing (if any)">
+                </div>
+                
+                <div class="inline-fields">
+                    <div class="form-group">
+                        <label>Boiler flow temp: (70-82°C)</label>
+                        <div class="temp-input">
+                            <input type="number" id="boiler-flow" step="0.1" placeholder="0.0">
+                            <span>°C</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Boiler return temp:</label>
+                        <div class="temp-input">
+                            <input type="number" id="boiler-return" step="0.1" placeholder="0.0">
+                            <span>°C</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>ΔT: (should be 10-15°C)</label>
+                        <div class="temp-input">
+                            <input type="number" id="boiler-delta" step="0.1" placeholder="0.0" readonly style="background: #ecf0f1;">
+                            <span>°C</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Heating pump status:</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pump-running">
+                            <label for="pump-running">Running</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pump-off">
+                            <label for="pump-off">Off</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pump-noise">
+                            <label for="pump-noise">Making unusual noise</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Pump motor warm to touch?</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pump-warm-yes">
+                            <label for="pump-warm-yes">Yes</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pump-warm-no">
+                            <label for="pump-warm-no">No</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pump-warm-cold">
+                            <label for="pump-warm-cold">Cold</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="inline-fields">
+                    <div class="form-group">
+                        <label>System pressure: (1.5-3 bar)</label>
+                        <div class="temp-input">
+                            <input type="number" id="system-pressure" step="0.1" placeholder="0.0">
+                            <span>bar</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Expansion vessel pressure:</label>
+                        <div class="temp-input">
+                            <input type="number" id="vessel-pressure" step="0.1" placeholder="0.0">
+                            <span>bar</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3 - FCU UNITS -->
+            <h2>SECTION 3: FCU UNIT CHECKS</h2>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <div style="color: #666; font-size: 14px;">
+                    <span id="fcu-count">1</span> of 10 units
+                </div>
+                <button onclick="addFCU()" id="add-fcu-btn" class="btn-success" style="flex: none; padding: 8px 15px; min-height: auto;">+ Add FCU</button>
+            </div>
+            
+            <div id="fcu-container">
+            <div class="section fcu-section" id="fcu1" data-fcu-number="1">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="margin: 0;">FCU Unit #<span class="fcu-number">1</span></h3>
+                    <button onclick="removeFCU(1)" class="btn-danger remove-fcu-btn" style="flex: none; padding: 8px 15px; min-height: auto; display: none;">Remove</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>FCU Location:</label>
+                    <input type="text" id="fcu1-location" placeholder="Unit number or location">
+                </div>
+                
+                <div class="form-group">
+                    <label>Is FCU running?</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-running-yes">
+                            <label for="fcu1-running-yes">Yes</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-running-no">
+                            <label for="fcu1-running-no">No</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-running-fan">
+                            <label for="fcu1-running-fan">Fan only</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-running-nothing">
+                            <label for="fcu1-running-nothing">Nothing</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Fan speed setting:</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-speed-low">
+                            <label for="fcu1-speed-low">Low</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-speed-med">
+                            <label for="fcu1-speed-med">Medium</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-speed-high">
+                            <label for="fcu1-speed-high">High</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-speed-auto">
+                            <label for="fcu1-speed-auto">Auto</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="inline-fields">
+                    <div class="form-group">
+                        <label>Room temperature:</label>
+                        <div class="temp-input">
+                            <input type="number" id="fcu1-room-temp" step="0.1" placeholder="0.0">
+                            <span>°C</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Thermostat setpoint:</label>
+                        <div class="temp-input">
+                            <input type="number" id="fcu1-setpoint" step="0.1" placeholder="0.0">
+                            <span>°C</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="inline-fields">
+                    <div class="form-group">
+                        <label>Supply air temp (from FCU):</label>
+                        <div class="temp-input">
+                            <input type="number" id="fcu1-supply-temp" step="0.1" placeholder="0.0">
+                            <span>°C</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Return air temp (to FCU):</label>
+                        <div class="temp-input">
+                            <input type="number" id="fcu1-return-temp" step="0.1" placeholder="0.0">
+                            <span>°C</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Air ΔT: (should be +15 to +20°C)</label>
+                        <div class="temp-input">
+                            <input type="number" id="fcu1-air-delta" step="0.1" placeholder="0.0" readonly style="background: #ecf0f1;">
+                            <span>°C</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3>Airflow Measurements (Anemometer)</h3>
+                <div class="inline-fields">
+                    <div class="form-group">
+                        <label>Grille width (cm):</label>
+                        <input type="number" id="fcu1-grille-width" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Grille height (cm):</label>
+                        <input type="number" id="fcu1-grille-height" placeholder="0">
+                    </div>
+                </div>
+                
+                <table class="airflow-table">
+                    <thead>
+                        <tr>
+                            <th>Position</th>
+                            <th>Reading (m/s)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Top Left</td>
+                            <td><input type="number" id="fcu1-vel-tl" step="0.1" placeholder="0.0"></td>
+                        </tr>
+                        <tr>
+                            <td>Top Right</td>
+                            <td><input type="number" id="fcu1-vel-tr" step="0.1" placeholder="0.0"></td>
+                        </tr>
+                        <tr>
+                            <td>Centre</td>
+                            <td><input type="number" id="fcu1-vel-c" step="0.1" placeholder="0.0"></td>
+                        </tr>
+                        <tr>
+                            <td>Bottom Left</td>
+                            <td><input type="number" id="fcu1-vel-bl" step="0.1" placeholder="0.0"></td>
+                        </tr>
+                        <tr>
+                            <td>Bottom Right</td>
+                            <td><input type="number" id="fcu1-vel-br" step="0.1" placeholder="0.0"></td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="info-box">
+                    <p><strong>Average velocity:</strong> <span id="fcu1-avg-vel">0.0</span> m/s</p>
+                    <p><strong>Calculated airflow:</strong> <span id="fcu1-airflow">0</span> l/s</p>
+                    <p style="font-size: 12px; margin-top: 8px; color: #7f8c8d;">Normal: Low=1.5-3 m/s, Medium=3-4 m/s, High=4-6 m/s</p>
+                </div>
+                
+                <div class="form-group">
+                    <label>Does airflow feel strong?</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-airflow-strong">
+                            <label for="fcu1-airflow-strong">Yes</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-airflow-weak">
+                            <label for="fcu1-airflow-weak">Weak</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-airflow-very-weak">
+                            <label for="fcu1-airflow-very-weak">Very weak</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-airflow-nothing">
+                            <label for="fcu1-airflow-nothing">Almost nothing</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3>Pipework Check - Feel the pipes:</h3>
+                <div class="form-group">
+                    <label>Flow pipe to FCU:</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-flow-hot">
+                            <label for="fcu1-flow-hot">Hot</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-flow-warm">
+                            <label for="fcu1-flow-warm">Warm</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-flow-cold">
+                            <label for="fcu1-flow-cold">Cold</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Return pipe from FCU:</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-return-hot">
+                            <label for="fcu1-return-hot">Hot</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-return-warm">
+                            <label for="fcu1-return-warm">Warm</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-return-cold">
+                            <label for="fcu1-return-cold">Cold</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3>Hot Water Temperatures:</h3>
+                <div class="inline-fields">
+                    <div class="form-group">
+                        <label>FCU flow temp (inlet):</label>
+                        <div class="temp-input">
+                            <input type="number" id="fcu1-water-flow" step="0.1" placeholder="0.0">
+                            <span>°C</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>FCU return temp (outlet):</label>
+                        <div class="temp-input">
+                            <input type="number" id="fcu1-water-return" step="0.1" placeholder="0.0">
+                            <span>°C</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Water ΔT: (should be 10-12°C)</label>
+                        <div class="temp-input">
+                            <input type="number" id="fcu1-water-delta" step="0.1" placeholder="0.0" readonly style="background: #ecf0f1;">
+                            <span>°C</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3>Valve Checks:</h3>
+                <div class="form-group">
+                    <label>Can you hear valve actuator moving?</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-valve-moving-yes">
+                            <label for="fcu1-valve-moving-yes">Yes</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-valve-moving-no">
+                            <label for="fcu1-valve-moving-no">No</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-valve-moving-dk">
+                            <label for="fcu1-valve-moving-dk">Don't know</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Feel valve body - is it hot?</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-valve-hot-yes">
+                            <label for="fcu1-valve-hot-yes">Yes</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-valve-hot-no">
+                            <label for="fcu1-valve-hot-no">No</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-valve-hot-one">
+                            <label for="fcu1-valve-hot-one">Warm on one side only</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Isolation valves both fully open?</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-iso-yes">
+                            <label for="fcu1-iso-yes">Yes</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-iso-no">
+                            <label for="fcu1-iso-no">No</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-iso-unsure">
+                            <label for="fcu1-iso-unsure">Not sure</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3>Coil Face Check:</h3>
+                <div class="form-group">
+                    <label>Filters dirty/blocked?</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-filter-yes">
+                            <label for="fcu1-filter-yes">Yes</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-filter-no">
+                            <label for="fcu1-filter-no">No</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-filter-bit">
+                            <label for="fcu1-filter-bit">Bit dirty</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Coil visible and clean?</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-coil-yes">
+                            <label for="fcu1-coil-yes">Yes</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-coil-no">
+                            <label for="fcu1-coil-no">No</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-coil-dirty">
+                            <label for="fcu1-coil-dirty">Dirty/blocked</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Feel across coil face - any cold spots?</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-coldspot-yes">
+                            <label for="fcu1-coldspot-yes">Yes</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-coldspot-no">
+                            <label for="fcu1-coldspot-no">No</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-coldspot-all">
+                            <label for="fcu1-coldspot-all">Whole coil cold</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3>Air Venting:</h3>
+                <div class="form-group">
+                    <label>Did you vent air from coil?</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-vent-lots">
+                            <label for="fcu1-vent-lots">Yes - lots came out</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-vent-some">
+                            <label for="fcu1-vent-some">Yes - some</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-vent-none">
+                            <label for="fcu1-vent-none">No air</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-vent-didnt">
+                            <label for="fcu1-vent-didnt">Didn't try</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>If air vented, did heating improve?</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-improve-yes">
+                            <label for="fcu1-improve-yes">Yes</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-improve-no">
+                            <label for="fcu1-improve-no">No</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-improve-bit">
+                            <label for="fcu1-improve-bit">A bit</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Control valve type:</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-valve-2port">
+                            <label for="fcu1-valve-2port">2-port</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-valve-3port">
+                            <label for="fcu1-valve-3port">3-port</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="fcu1-valve-dk">
+                            <label for="fcu1-valve-dk">Don't know</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3>FCU Nameplate Data (if visible):</h3>
+                <div class="inline-fields">
+                    <div class="form-group">
+                        <label>Manufacturer:</label>
+                        <input type="text" id="fcu1-manufacturer" placeholder="e.g. Carrier, Daikin">
+                    </div>
+                    <div class="form-group">
+                        <label>Model:</label>
+                        <input type="text" id="fcu1-model" placeholder="Model number">
+                    </div>
+                </div>
+                <div class="inline-fields">
+                    <div class="form-group">
+                        <label>Rated airflow:</label>
+                        <input type="text" id="fcu1-rated-flow" placeholder="e.g. 500 l/s">
+                    </div>
+                    <div class="form-group">
+                        <label>Heating capacity:</label>
+                        <input type="text" id="fcu1-capacity" placeholder="e.g. 8.5 kW">
+                    </div>
+                </div>
+            </div>
+            </div>
+            <!-- End of FCU Container -->
+
+            <!-- SECTION 5 -->
+            <h2>ADDITIONAL OBSERVATIONS</h2>
+            <div class="section">
+                <div class="form-group">
+                    <label>Pattern noticed:</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pattern-top">
+                            <label for="pattern-top">Top floor worse</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pattern-zone">
+                            <label for="pattern-zone">One zone only</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pattern-random">
+                            <label for="pattern-random">Random</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pattern-far">
+                            <label for="pattern-far">Far from boiler worse</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Any unusual noises?</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="noise-gurgling">
+                            <label for="noise-gurgling">Gurgling in pipes</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="noise-pump">
+                            <label for="noise-pump">Pump noise</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="noise-whistling">
+                            <label for="noise-whistling">Whistling</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="noise-none">
+                            <label for="noise-none">None</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>BMS/Controls:</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="bms-heating">
+                            <label for="bms-heating">System shows heating on</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="bms-cooling">
+                            <label for="bms-cooling">System in cooling mode</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="bms-none">
+                            <label for="bms-none">No BMS</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Previous work done:</label>
+                    <textarea id="previous-work" rows="3" placeholder="Any previous maintenance or repairs..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Other notes/photos taken:</label>
+                    <textarea id="other-notes" rows="4" placeholder="Additional observations, photo references..."></textarea>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Tools used:</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="tool-ir">
+                        <label for="tool-ir">Infrared thermometer</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="tool-contact">
+                        <label for="tool-contact">Contact thermometer</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="tool-probe">
+                        <label for="tool-probe">Probe thermometer</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="tool-anemometer">
+                        <label for="tool-anemometer">Anemometer</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="tool-hands">
+                        <label for="tool-hands">Just hands</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Next steps/immediate actions taken:</label>
+                <textarea id="next-steps" rows="4" placeholder="What actions were taken on site..."></textarea>
+            </div>
+        </div>
+    </div>
+    
+    <!-- SAVED TAB -->
+    <div id="savedTab" class="tab-content">
+        <div class="container">
+            <h2>Saved Investigations</h2>
+            <div id="savedList"></div>
+        </div>
+    </div>
+
+    <div class="button-group">
+        <button class="btn-success" onclick="saveInvestigation()">💾 Save</button>
+        <button class="btn-primary" onclick="exportPDF()">📄 Export PDF</button>
+        <button class="btn-secondary" onclick="shareInvestigation()">📤 Share</button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

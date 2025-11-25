@@ -1,0 +1,20 @@
+{
+  "name": "FCU Investigation App",
+  "short_name": "FCU Inspector",
+  "description": "Professional heating system investigation tool for Avon Technical Ltd",
+  "start_url": "/fcu-app.html",
+  "display": "standalone",
+  "background_color": "#1F4E78",
+  "theme_color": "#1F4E78",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%231F4E78'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='280' fill='white'%3E🔧%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "productivity", "utilities"],
+  "screenshots": []
+}
